@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>6'8</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Didact+Gothic&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --void: #0d0810;
+        --obsidian: #130a12;
+        --charcoal: #1c1020;
+        --smoke: #2e1530;
+        --gold: #e8789a;
+        --gold-light: #f5a0bc;
+        --gold-dim: rgba(232, 120, 154, 0.15);
+        --blush: #f0a0c0;
+        --blush-soft: rgba(240, 160, 192, 0.12);
+        --ivory: #fdf0f5;
+        --ivory-dim: rgba(253, 240, 245, 0.55);
+        --ivory-ghost: rgba(253, 240, 245, 0.06);
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Didact Gothic", sans-serif;
+        background: var(--void);
+        color: var(--ivory);
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ══════════════════════════════════
+   NOISE TEXTURE OVERLAY
+══════════════════════════════════ */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+        opacity: 0.5;
+      }
+
+      /* ══════════════════════════════════
+   CANVAS BACKGROUND
+══════════════════════════════════ */
+      #bg-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+      }
+
+      /* ══════════════════════════════════
+   PAGE / SCREEN SYSTEM
+══════════════════════════════════ */
+      .page {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 40px 24px 60px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 10;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+      }
+      .page.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+      #pg-intro {
+        justify-content: center;
+      }
+
+      /* ══════════════════════════════════
+   DECORATIVE LINES
+══════════════════════════════════ */
+      .hairline {
+        width: 1px;
+        background: linear-gradient(
+          to bottom,
+          transparent,
+          var(--gold),
+          transparent
+        );
+        flex-shrink: 0;
+      }
+      .hairline-h {
+        height: 1px;
+        background: linear-gradient(
+          to right,
+          transparent,
+          var(--gold),
+          transparent
+        );
+        flex-shrink: 0;
+      }
+
+      /* ══════════════════════════════════
+   ① INTRO SCREEN
+══════════════════════════════════ */
+      #pg-intro {
+        gap: 0;
+      }
+
+      .intro-frame {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 32px;
+        padding: 60px 40px;
+        max-width: 480px;
+        width: 100%;
+      }
+
+      .intro-frame::before,
+      .intro-frame::after {
+        content: "";
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        border-color: var(--gold);
+        border-style: solid;
+        opacity: 0.5;
+      }
+      .intro-frame::before {
+        top: 0;
+        left: 0;
+        border-width: 1px 0 0 1px;
+      }
+      .intro-frame::after {
+        bottom: 0;
+        right: 0;
+        border-width: 0 1px 1px 0;
+      }
+
+      .chapter-label {
+        font-family: "Didact Gothic", sans-serif;
+        font-size: 0.65rem;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--gold);
+        opacity: 0.7;
+      }
+
+      .intro-headline {
+        font-family: "EB Garamond", serif;
+        font-size: clamp(2.4rem, 7vw, 4rem);
+        font-weight: 400;
+        font-style: italic;
+        color: var(--ivory);
+        text-align: center;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+
+      .intro-headline em {
+        font-style: normal;
+        color: var(--blush);
+      }
+
+      .intro-sub {
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--ivory-dim);
+      }
+
+      /* Progress */
+      .prog-wrap {
+        width: 180px;
+        position: relative;
+      }
+      .prog-track {
+        height: 1px;
+        background: rgba(232, 120, 154, 0.12);
+      }
+      .prog-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--blush), var(--gold));
+        width: 0%;
+        transition: width 0.4s ease;
+        box-shadow: 0 0 8px var(--gold);
+      }
+      .prog-pct {
+        position: absolute;
+        right: 0;
+        top: -18px;
+        font-size: 0.6rem;
+        letter-spacing: 0.1em;
+        color: var(--gold);
+        opacity: 0.7;
+      }
+
+      /* CTA Button */
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        background: transparent;
+        border: 1px solid rgba(232, 120, 154, 0.35);
+        color: var(--gold);
+        font-family: "Didact Gothic", sans-serif;
+        font-size: 0.7rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        padding: 16px 36px;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+          opacity 0.6s ease,
+          transform 0.6s ease,
+          color 0.3s,
+          border-color 0.3s,
+          box-shadow 0.3s;
+      }
+      .cta::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, var(--blush), var(--gold));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 0;
+      }
+      .cta:hover::before {
+        transform: scaleX(1);
+      }
+      .cta:hover {
+        color: var(--void);
+        border-color: transparent;
+        box-shadow: 0 0 30px rgba(232, 120, 154, 0.3);
+      }
+      .cta span {
+        position: relative;
+        z-index: 1;
+      }
+      .cta .arrow {
+        font-size: 0.9rem;
+        position: relative;
+        z-index: 1;
+        transition: transform 0.3s;
+      }
+      .cta:hover .arrow {
+        transform: translateX(4px);
+      }
+      .cta.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* ══════════════════════════════════
+   ② LETTER SCREEN
+══════════════════════════════════ */
+      #pg-letter {
+        padding-top: 60px;
+        padding-bottom: 60px;
+      }
+
+      .letter-outer {
+        max-width: 660px;
+        width: 100%;
+        margin: 0 auto;
+        position: relative;
+      }
+
+      /* Paper texture card */
+      .letter-paper {
+        background:
+          radial-gradient(
+            ellipse at 20% 0%,
+            rgba(232, 120, 154, 0.06) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse at 80% 100%,
+            rgba(240, 160, 192, 0.06) 0%,
+            transparent 50%
+          ),
+          linear-gradient(180deg, #1a0f1e 0%, #130b18 100%);
+        border: 1px solid rgba(232, 120, 154, 0.18);
+        padding: clamp(40px, 7vw, 80px) clamp(32px, 6vw, 72px);
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Decorative corner ornaments */
+      .letter-paper::before {
+        content: "❧";
+        position: absolute;
+        top: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 1.2rem;
+        color: var(--gold);
+        opacity: 0.35;
+      }
+
+      .ornament {
+        display: block;
+        text-align: center;
+        font-size: 0.9rem;
+        color: var(--gold);
+        opacity: 0.4;
+        margin-bottom: 40px;
+        letter-spacing: 0.3em;
+      }
+
+      /* Vertical pink rule */
+      .letter-paper .vr {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: linear-gradient(
+          to bottom,
+          transparent 5%,
+          var(--gold-light) 30%,
+          var(--blush) 70%,
+          transparent 95%
+        );
+        opacity: 0.3;
+      }
+
+      .letter-date {
+        font-size: 0.65rem;
+        letter-spacing: 0.2em;
+        color: var(--ivory-dim);
+        text-transform: uppercase;
+        margin-bottom: 48px;
+      }
+
+      .letter-greeting {
+        font-family: "Libre Baskerville", serif;
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        font-style: italic;
+        font-weight: 400;
+        color: var(--blush);
+        line-height: 1.3;
+        margin-bottom: 36px;
+      }
+
+      .letter-body {
+        font-family: "EB Garamond", serif;
+        font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+        line-height: 1.95;
+        color: var(--ivory-dim);
+      }
+      .letter-body p {
+        margin-bottom: 24px;
+      }
+      .letter-body strong {
+        color: var(--ivory);
+        font-weight: 500;
+      }
+
+      .pull-quote {
+        margin: 40px 0;
+        padding: 28px 32px;
+        border-left: 2px solid var(--gold);
+        background: linear-gradient(
+          135deg,
+          rgba(232, 120, 154, 0.07),
+          transparent
+        );
+        position: relative;
+      }
+      .pull-quote::before {
+        content: '"';
+        font-family: "EB Garamond", serif;
+        font-size: 4rem;
+        line-height: 1;
+        color: var(--gold);
+        opacity: 0.3;
+        position: absolute;
+        top: -8px;
+        left: 12px;
+      }
+      .pull-quote p {
+        font-family: "EB Garamond", serif;
+        font-style: italic;
+        font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+        color: var(--gold);
+        margin: 0;
+        line-height: 1.7;
+      }
+
+      .letter-sign {
+        margin-top: 52px;
+        padding-top: 40px;
+        border-top: 1px solid rgba(232, 120, 154, 0.15);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .sign-label {
+        font-size: 0.6rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--ivory-dim);
+      }
+      .sign-name {
+        font-family: "Pinyon Script", cursive;
+        font-size: clamp(2.4rem, 6vw, 3.2rem);
+        color: var(--blush);
+        line-height: 1;
+      }
+      .sign-hearts {
+        font-size: 1rem;
+        letter-spacing: 0.4em;
+        opacity: 0.6;
+        margin-top: 4px;
+        color: var(--gold);
+      }
+
+      .letter-footer {
+        margin-top: 48px;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      /* ══════════════════════════════════
+   NEXT BUTTON (floating)
+══════════════════════════════════ */
+      .next-btn {
+        position: fixed;
+        bottom: 32px;
+        right: 32px;
+        z-index: 200;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        background: linear-gradient(135deg, var(--blush), var(--gold));
+        border: none;
+        color: var(--void);
+        font-family: "Didact Gothic", sans-serif;
+        font-size: 0.65rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        padding: 14px 28px;
+        cursor: pointer;
+        border-radius: 0;
+        box-shadow:
+          0 8px 32px rgba(232, 120, 154, 0.35),
+          0 0 0 1px rgba(232, 120, 154, 0.2);
+        transition:
+          transform 0.3s,
+          box-shadow 0.3s;
+        animation: nextPulse 2.5s ease-in-out infinite;
+      }
+      .next-btn.show {
+        display: flex;
+      }
+      .next-btn:hover {
+        transform: translateY(-3px) scale(1.03);
+        box-shadow:
+          0 16px 48px rgba(232, 120, 154, 0.5),
+          0 0 0 1px rgba(232, 120, 154, 0.3);
+        animation: none;
+      }
+      .next-btn .arrow {
+        font-size: 0.9rem;
+        transition: transform 0.3s;
+      }
+      .next-btn:hover .arrow {
+        transform: translateX(4px);
+      }
+      @keyframes nextPulse {
+        0%,
+        100% {
+          box-shadow:
+            0 8px 32px rgba(232, 120, 154, 0.35),
+            0 0 0 1px rgba(232, 120, 154, 0.2);
+        }
+        50% {
+          box-shadow:
+            0 8px 48px rgba(232, 120, 154, 0.55),
+            0 0 0 1px rgba(232, 120, 154, 0.4);
+        }
+      }
+
+      /* ══════════════════════════════════
+   ③ GIFT SCREEN
+══════════════════════════════════ */
+      #pg-gift {
+        gap: 0;
+        padding-top: 60px;
+      }
+
+      .gift-hero {
+        text-align: center;
+        margin-bottom: 48px;
+      }
+      .gift-eyebrow {
+        font-size: 0.6rem;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--gold);
+        opacity: 0.6;
+        margin-bottom: 16px;
+      }
+      .gift-title {
+        font-family: "EB Garamond", serif;
+        font-size: clamp(2.5rem, 7vw, 4.2rem);
+        font-weight: 400;
+        font-style: italic;
+        color: var(--ivory);
+        line-height: 1.1;
+      }
+      .gift-title span {
+        color: var(--gold);
+      }
+
+      /* Sealed envelope / box */
+      .seal-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        cursor: pointer;
+        margin: 20px 0 44px;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .seal-box {
+        width: clamp(130px, 28vw, 180px);
+        height: clamp(130px, 28vw, 180px);
+        position: relative;
+        transition:
+          transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+          filter 0.4s;
+        filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.6));
+      }
+      .seal-box:hover {
+        transform: scale(1.05) rotate(2deg);
+        filter: drop-shadow(0 28px 50px rgba(0, 0, 0, 0.7))
+          drop-shadow(0 0 20px rgba(232, 120, 154, 0.2));
+      }
+
+      .box-face {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(145deg, #2d1228, #1a0a1c);
+        border: 1px solid rgba(232, 120, 154, 0.25);
+      }
+      .box-rib-v {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        transform: translateX(-50%);
+        background: linear-gradient(
+          to bottom,
+          var(--gold-light),
+          var(--gold),
+          var(--gold-light)
+        );
+        opacity: 0.7;
+      }
+      .box-rib-h {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 2px;
+        transform: translateY(-50%);
+        background: linear-gradient(
+          to right,
+          var(--gold-light),
+          var(--gold),
+          var(--gold-light)
+        );
+        opacity: 0.7;
+      }
+      .box-bow-el {
+        position: absolute;
+        top: -22px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: clamp(1.8rem, 5vw, 2.4rem);
+        animation: bowRock 2.5s ease-in-out infinite;
+        filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+      }
+      @keyframes bowRock {
+        0%,
+        100% {
+          transform: translateX(-50%) rotate(-6deg);
+        }
+        50% {
+          transform: translateX(-50%) rotate(6deg);
+        }
+      }
+
+      .seal-hint {
+        font-size: 0.65rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--ivory-dim);
+        animation: hintFloat 2.5s ease-in-out infinite;
+      }
+      @keyframes hintFloat {
+        0%,
+        100% {
+          transform: translateY(0);
+          opacity: 0.55;
+        }
+        50% {
+          transform: translateY(-4px);
+          opacity: 0.9;
+        }
+      }
+
+      /* Video reveal */
+      .video-reveal {
+        max-width: 360px;
+        width: 100%;
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.9s ease,
+          transform 0.9s ease;
+        pointer-events: none;
+        margin: 0 auto 60px;
+        display: block;
+      }
+      .video-reveal.show {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: all;
+      }
+
+      .video-frame {
+        background: #0d070f;
+        border: 1px solid rgba(232, 120, 154, 0.18);
+        overflow: hidden;
+        position: relative;
+        box-shadow:
+          0 40px 80px rgba(0, 0, 0, 0.7),
+          0 0 0 1px rgba(255, 255, 255, 0.03),
+          inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      }
+
+      .video-frame video {
+        width: 100%;
+        display: block;
+        aspect-ratio: 9/16;
+        object-fit: cover;
+        max-height: 80vh;
+      }
+
+      .video-custom-ctrl {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(0, 0, 0, 0.35) 0%,
+          rgba(0, 0, 0, 0.55) 100%
+        );
+        transition: opacity 0.3s;
+        cursor: pointer;
+      }
+      .video-custom-ctrl.gone {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .play-circle {
+        width: 68px;
+        height: 68px;
+        border: 1px solid rgba(253, 240, 245, 0.7);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          transform 0.25s,
+          background 0.25s;
+        backdrop-filter: blur(4px);
+      }
+      .play-circle:hover {
+        transform: scale(1.1);
+        background: rgba(232, 120, 154, 0.15);
+      }
+      .play-icon {
+        width: 0;
+        height: 0;
+        border-top: 14px solid transparent;
+        border-bottom: 14px solid transparent;
+        border-left: 22px solid var(--ivory);
+        margin-left: 4px;
+      }
+
+      .video-caption {
+        padding: 24px 28px;
+        border-top: 1px solid rgba(232, 120, 154, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .video-caption-text {
+        font-family: "EB Garamond", serif;
+        font-style: italic;
+        font-size: 1.05rem;
+        color: var(--ivory-dim);
+      }
+      .video-caption-heart {
+        font-size: 1.2rem;
+        animation: heartPulse 1.8s ease-in-out infinite;
+      }
+      @keyframes heartPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.2);
+        }
+        60% {
+          transform: scale(1.05);
+        }
+      }
+
+      /* ══════════════════════════════════
+   NAVIGATION DOTS
+══════════════════════════════════ */
+      .nav {
+        position: fixed;
+        right: 24px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        z-index: 200;
+      }
+      .ndot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(232, 120, 154, 0.2);
+        border: 1px solid rgba(232, 120, 154, 0.3);
+        cursor: pointer;
+        transition: all 0.35s;
+      }
+      .ndot.on {
+        background: var(--gold);
+        box-shadow: 0 0 8px var(--gold);
+        transform: scale(1.4);
+      }
+
+      /* Back button */
+      .back {
+        position: fixed;
+        top: 24px;
+        left: 24px;
+        z-index: 200;
+        background: rgba(13, 8, 16, 0.7);
+        border: 1px solid rgba(232, 120, 154, 0.15);
+        color: var(--ivory-dim);
+        font-family: "Didact Gothic", sans-serif;
+        font-size: 0.6rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        padding: 10px 18px;
+        cursor: pointer;
+        display: none;
+        backdrop-filter: blur(12px);
+        transition: all 0.3s;
+        gap: 8px;
+        align-items: center;
+      }
+      .back:hover {
+        border-color: rgba(232, 120, 154, 0.4);
+        color: var(--gold);
+      }
+      .back.show {
+        display: flex;
+      }
+
+      /* Responsive */
+      @media (max-width: 500px) {
+        .nav {
+          display: none;
+        }
+        .letter-paper {
+          padding: 36px 24px;
+        }
+        .video-caption {
+          flex-direction: column;
+          gap: 8px;
+        }
+        .next-btn {
+          bottom: 20px;
+          right: 20px;
+          padding: 12px 20px;
+        }
+      }
+
+      /* ── PARTICLE SPARKS on gift open ── */
+      .spark {
+        position: fixed;
+        pointer-events: none;
+        z-index: 500;
+        font-size: 1.1rem;
+        animation: sparkFly 0.9s ease-out forwards;
+      }
+      @keyframes sparkFly {
+        0% {
+          opacity: 1;
+          transform: translate(0, 0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--dx), var(--dy)) scale(0.3);
+        }
+      }
+
+      /* ── SEAL.box opened animation ── */
+      .seal-box.opened {
+        animation: boxOpen 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      }
+      @keyframes boxOpen {
+        0% {
+          transform: scale(1) rotate(0);
+        }
+        40% {
+          transform: scale(1.15) rotate(-8deg);
+        }
+        70% {
+          transform: scale(0.95) rotate(4deg);
+        }
+        100% {
+          transform: scale(0) rotate(20deg);
+          opacity: 0;
+        }
+      }
+
+      /* Entrance stagger for letter */
+      .stagger {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      .stagger.in {
+        animation: staggerIn 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+      @keyframes staggerIn {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Pink floating hearts bg deco */
+      @keyframes floatHeart {
+        0% {
+          transform: translateY(0) scale(1);
+          opacity: 0.12;
+        }
+        50% {
+          transform: translateY(-18px) scale(1.05);
+          opacity: 0.2;
+        }
+        100% {
+          transform: translateY(0) scale(1);
+          opacity: 0.12;
+        }
+      }
+      .bg-heart {
+        position: fixed;
+        pointer-events: none;
+        z-index: 2;
+        font-size: 1rem;
+        color: var(--gold);
+        animation: floatHeart var(--dur, 4s) ease-in-out infinite;
+        animation-delay: var(--del, 0s);
+        opacity: 0.12;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Canvas bg -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Floating hearts decoration -->
+    <div class="bg-heart" style="left: 8%; top: 15%; --dur: 5s; --del: 0s">♡</div>
+    <div class="bg-heart" style="left: 85%; top: 20%; --dur: 4.5s; --del: 1s">♡</div>
+    <div class="bg-heart" style="left: 15%; top: 75%; --dur: 6s; --del: 0.5s">♡</div>
+    <div class="bg-heart" style="left: 90%; top: 65%; --dur: 5.5s; --del: 2s">♡</div>
+    <div class="bg-heart" style="left: 50%; top: 5%; --dur: 4s; --del: 1.5s; font-size: 0.7rem">♡</div>
+
+    <!-- Nav dots -->
+    <nav class="nav" id="navDots">
+      <div class="ndot on" data-i="0"></div>
+      <div class="ndot" data-i="1"></div>
+      <div class="ndot" data-i="2"></div>
+    </nav>
+
+    <button class="back" id="backBtn">← Back</button>
+
+    <!-- Floating Next Button (visible on letter page) -->
+    <button class="next-btn" id="nextBtn" onclick="goTo(2)">
+      <span>next </span>
+      <span class="arrow">→</span>
+    </button>
+
+    <!-- ════════════════════════════════
+     PAGE 0 · INTRO
+════════════════════════════════ -->
+    <section class="page active" id="pg-intro">
+      <div class="intro-frame">
+        <span class="chapter-label">6'8</span>
+        <div class="hairline" style="height: 40px"></div>
+        <h1 class="intro-headline">
+          For You<br />My Only Love <em>Clara</em><br />
+        </h1>
+        <div class="hairline" style="height: 30px"></div>
+        <p class="intro-sub">LOADING wait baby</p>
+        <div class="prog-wrap">
+          <span class="prog-pct" id="pct">0%</span>
+          <div class="prog-track"><div class="prog-fill" id="pfill"></div></div>
+        </div>
+        <button class="cta" id="openBtn" onclick="goTo(1)">
+          <span>Open</span>
+          <span class="arrow">→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════
+     PAGE 1 · LETTER
+════════════════════════════════ -->
+    <section class="page" id="pg-letter">
+      <div class="letter-outer">
+        <div class="letter-paper">
+          <div class="vr"></div>
+          <span class="ornament">— ♡ —</span>
+
+          <div class="letter-date stagger">
+            Bandung, 06 May 2026 &ensp;·&ensp; letter for u
+          </div>
+
+          <div class="letter-greeting stagger">
+            Kata kata hari ini<br />okee singkat sajaa...
+          </div>
+
+          <div class="letter-body">
+            <p class="stagger"></p>
+
+            <div class="pull-quote stagger">
+              <p>
+                "Kalau cinta katakan cinta, kalau sayang katakan sayang. Jangan
+                sampai aku diambil orang. Paham?" (kak gem)
+              </p>
+            </div>
+
+            <p class="stagger">
+              HAHAHAHA itu ada sedikit kata kata dari kak gemm. selanjutnya biar
+              aku yg berkata kata anjayy, ciee 8 bulann mau setahun cuyy keren
+              rispekk pahamm. celamat deyapan buyan yaa cayanggkuu... happy bgtt
+              akuu 8 bulan ini sama kamuu, terimakasihh yaa, maaf belum jadi
+              pasangan yg sempurnaa,
+              <strong>sayang bangett akuu sama kamuuuu</strong>.
+            </p>
+
+            <p class="stagger">
+              bingung apa lagii, setiap bulan aku selalu berkata kata. intinya
+              maaf dan terimakasih yaa jangan bosen bosen denger dua kata itu
+              dari akuu, aku sayang bgt sama kamuu, aku mau hidup sama kamuu,
+              aku mau ngelakuin banyak hal sama kamuu. semoga kita bertahan
+              lamaaaaa, gasabar hidup sama kamu!!!!!
+              <strong>I LOVE YOU SO BAD BABYY</strong>
+            </p>
+          </div>
+
+          <div class="letter-sign stagger">
+            <span class="sign-label">with love,</span>
+            <span class="sign-name">— ur batman</span>
+            <span class="sign-hearts">♡ ♡ ♡</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════
+     PAGE 2 · GIFT
+════════════════════════════════ -->
+    <section class="page" id="pg-gift">
+      <div class="gift-hero">
+        <p class="gift-eyebrow">6'8</p>
+        <h2 class="gift-title">I LOVE YOU</h2>
+      </div>
+
+      <div class="seal-wrap" id="sealWrap" onclick="openGift()">
+        <div class="seal-box" id="sealBox">
+          <div class="box-face"></div>
+          <div class="box-rib-v"></div>
+          <div class="box-rib-h"></div>
+          <div class="box-bow-el">🎀</div>
+        </div>
+        <span class="seal-hint" id="sealHint">✦ &nbsp; Tap to open &nbsp; ✦</span>
+      </div>
+
+      <div class="video-reveal" id="videoReveal">
+        <div class="video-frame">
+          <video id="myVideo" playsinline preload="metadata">
+            <source src="video.mp4" type="video/mp4" />
+            Browser tidak mendukung video.
+          </video>
+          <div class="video-custom-ctrl" id="vCtrl" onclick="playVid()">
+            <div class="play-circle">
+              <div class="play-icon"></div>
+            </div>
+          </div>
+        </div>
+        <div class="video-caption">
+          <span class="video-caption-text">hehe isenkk lucuk soalnyaa</span>
+          <span class="video-caption-heart">♡</span>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      /* ── CANVAS PARTICLES ── */
+      const cvs = document.getElementById("bg-canvas");
+      const ctx = cvs.getContext("2d");
+      let W, H, pts = [];
+      function resize() {
+        W = cvs.width = innerWidth;
+        H = cvs.height = innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      function mkPt() {
+        return {
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: -(Math.random() * 0.3 + 0.1),
+          r: Math.random() * 1.2 + 0.3,
+          o: Math.random() * 0.3 + 0.05,
+          pink: Math.random() > 0.3,
+        };
+      }
+
+      for (let i = 0; i < 70; i++) pts.push(mkPt());
+
+      function drawBg() {
+        ctx.clearRect(0, 0, W, H);
+        const gr = ctx.createRadialGradient(W * 0.5, H * 0.4, 0, W * 0.5, H * 0.5, W * 0.75);
+        gr.addColorStop(0, "#1e0c22");
+        gr.addColorStop(1, "#0d0810");
+        ctx.fillStyle = gr;
+        ctx.fillRect(0, 0, W, H);
+        pts.forEach((p) => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.pink
+            ? `rgba(232,120,154,${p.o})`
+            : `rgba(240,160,192,${p.o * 0.7})`;
+          ctx.fill();
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -4 || p.x < -4 || p.x > W + 4) {
+            p.x = Math.random() * W;
+            p.y = H + 4;
+          }
+        });
+        requestAnimationFrame(drawBg);
+      }
+      drawBg();
+
+      /* ── PROGRESS ── */
+      const pfill = document.getElementById("pfill");
+      const pct = document.getElementById("pct");
+      const openBtn = document.getElementById("openBtn");
+      let prog = 0;
+      const iv = setInterval(() => {
+        const step = [3, 2.5, 1.8, 1.2, 0.8, 0.4][Math.floor(prog / 17)] || 0.3;
+        prog = Math.min(100, prog + Math.random() * step * 2 + 0.2);
+        pfill.style.width = prog + "%";
+        pct.textContent = Math.floor(prog) + "%";
+        if (prog >= 100) {
+          clearInterval(iv);
+          setTimeout(() => openBtn.classList.add("show"), 400);
+        }
+      }, 80);
+
+      /* ── NAVIGATION ── */
+      const pages = ["pg-intro", "pg-letter", "pg-gift"];
+      let cur_pg = 0;
+      const nextBtn = document.getElementById("nextBtn");
+
+      function goTo(i) {
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+        setTimeout(() => {
+          document.getElementById(pages[i]).classList.add("active");
+          window.scrollTo(0, 0);
+          cur_pg = i;
+          document.querySelectorAll(".ndot").forEach((d, j) => d.classList.toggle("on", j === i));
+          document.getElementById("backBtn").classList.toggle("show", i > 0);
+
+          if (i === 1) {
+            staggerLetter();
+            setTimeout(() => nextBtn.classList.add("show"), 1800);
+          } else {
+            nextBtn.classList.remove("show");
+          }
+        }, 600);
+      }
+
+      document.querySelectorAll(".ndot").forEach((d) => {
+        d.addEventListener("click", () => goTo(+d.dataset.i));
+      });
+      document.getElementById("backBtn").addEventListener("click", () => {
+        if (cur_pg > 0) goTo(cur_pg - 1);
+      });
+
+      /* ── LETTER STAGGER ── */
+      function staggerLetter() {
+        document.querySelectorAll("#pg-letter .stagger").forEach((el, i) => {
+          el.classList.remove("in");
+          setTimeout(() => el.classList.add("in"), 200 + i * 140);
+        });
+      }
+
+      /* ── GIFT OPEN ── */
+      let gifted = false;
+      function openGift() {
+        if (gifted) return;
+        gifted = true;
+        const box = document.getElementById("sealBox");
+        const hint = document.getElementById("sealHint");
+        const rev = document.getElementById("videoReveal");
+        const wrap = document.getElementById("sealWrap");
+
+        const emojis = ["✨", "💖", "💗", "🎀", "💕", "✦", "🌸", "💓"];
+        const cx = window.innerWidth / 2, cy = window.innerHeight * 0.45;
+        for (let i = 0; i < 20; i++) {
+          const sp = document.createElement("div");
+          sp.className = "spark";
+          sp.textContent = emojis[i % emojis.length];
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 90 + Math.random() * 160;
+          sp.style.cssText = `left:${cx}px;top:${cy}px;--dx:${Math.cos(angle) * dist}px;--dy:${Math.sin(angle) * dist}px;animation-delay:${i * 0.04}s;`;
+          document.body.appendChild(sp);
+          setTimeout(() => sp.remove(), 1200);
+        }
+
+        box.classList.add("opened");
+        hint.style.opacity = "0";
+
+        setTimeout(() => {
+          wrap.style.display = "none";
+          rev.classList.add("show");
+          const giftPage = document.getElementById("pg-gift");
+          setTimeout(() => {
+            giftPage.scrollTo({ top: giftPage.scrollHeight, behavior: "smooth" });
+          }, 200);
+        }, 750);
+      }
+
+      /* ── VIDEO PLAY ── */
+      function playVid() {
+        const v = document.getElementById("myVideo");
+        const ctrl = document.getElementById("vCtrl");
+        v.play();
+        ctrl.classList.add("gone");
+        v.addEventListener("pause", () => ctrl.classList.remove("gone"), { once: false });
+        v.addEventListener("ended", () => ctrl.classList.remove("gone"), { once: false });
+      }
+    </script>
+  </body>
+</html>
